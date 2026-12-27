@@ -290,6 +290,30 @@ theorem continuous_map [TopologicalSpace 𝕜] [TopologicalSpace 𝕜'] {f : �
     {h : f p ∈ zmultiples q} (hf : Continuous f) : Continuous (map p f h) :=
   QuotientAddGroup.continuous_map hf
 
+@[fun_prop]
+theorem isQuotientMap_map [TopologicalSpace 𝕜] [TopologicalSpace 𝕜'] {f : 𝕜 →+ 𝕜'}
+    {h : f p ∈ zmultiples q} (hf : IsQuotientMap f) : IsQuotientMap (map p f h) :=
+  QuotientAddGroup.isQuotientMap_map hf
+
+@[fun_prop]
+theorem isInducing_map [TopologicalSpace 𝕜] [TopologicalSpace 𝕜'] [SeparatelyContinuousAdd 𝕜']
+    {f : 𝕜 →+ 𝕜'} {h : f p ∈ zmultiples q} (hf : IsInducing f) (hq : q ∈ zmultiples (f p)) :
+    IsInducing (map p f h) :=
+  QuotientAddGroup.isInducing_map hf <| by rwa [AddMonoidHom.map_zmultiples, zmultiples_le]
+
+@[fun_prop]
+theorem isEmbedding_map [TopologicalSpace 𝕜] [TopologicalSpace 𝕜'] [SeparatelyContinuousAdd 𝕜']
+    {f : 𝕜 →+ 𝕜'} {h : f p ∈ zmultiples q} (hf : IsEmbedding f) (hq : q ∈ zmultiples (f p)) :
+    IsEmbedding (map p f h) where
+  toIsInducing := isInducing_map p hf.isInducing hq
+  injective := map_injective p hf.injective hq
+
+@[fun_prop]
+theorem isClosedEmbedding_map [TopologicalSpace 𝕜] [TopologicalSpace 𝕜'] {f : 𝕜 →+ 𝕜'}
+    {h : f p ∈ zmultiples q} (hf : IsClosedEmbedding f) (hq : q ∈ zmultiples (f p)) :
+    IsClosedEmbedding (map p f h) :=
+  QuotientAddGroup.isClosedEmbedding_map hf <| by rwa [AddMonoidHom.map_zmultiples, zmultiples_le]
+
 end Map
 
 section Torsion

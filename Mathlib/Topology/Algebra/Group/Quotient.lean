@@ -164,6 +164,78 @@ instance instSecondCountableTopology [SecondCountableTopology G] :
 
 end ContinuousMul
 
+section Map
+
+variable {H : Type*} [Group H] {N : Subgroup G} [N.Normal] {M : Subgroup H} [M.Normal]
+  {f : G →* H} {h : N ≤ M.comap f}
+
+omit [TopologicalSpace G] in
+@[to_additive]
+theorem map_injective_of_injective (hf : Function.Injective f) (hM : M ≤ N.map f) :
+    Function.Injective (map N M f h) := by
+  grw [map_injective_iff, hM, Subgroup.comap_map_eq_self_of_injective hf]
+
+omit [TopologicalSpace G] in
+@[to_additive]
+theorem preimage_map_image_mk (hM : M ≤ N.map f) (s : Set H) :
+    map N M f h ⁻¹' (mk '' s) = mk '' (f ⁻¹' s) := by
+  ext a
+  constructor
+  · obtain ⟨x, rfl⟩ := mk_surjective a
+    rintro ⟨y, hy, hxy⟩
+    obtain ⟨n, hn, hfn⟩ := hM (QuotientGroup.eq.1 hxy.symm)
+    exact ⟨x * n, by simpa [hfn], mk_mul_of_mem x hn⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨f x, hx, rfl⟩
+
+omit [TopologicalSpace G] in
+@[to_additive]
+theorem preimage_mk_image_map (hM : M ≤ N.map f) (s : Set (G ⧸ N)) :
+    mk ⁻¹' (map N M f h '' s) = f '' (mk ⁻¹' s) := by
+  ext y
+  constructor
+  · rintro ⟨a, ha, hay⟩
+    obtain ⟨x, rfl⟩ := mk_surjective a
+    obtain ⟨n, hn, hfn⟩ := hM (QuotientGroup.eq.1 hay)
+    exact ⟨x * n, by simpa [mk_mul_of_mem x hn], by simp [hfn]⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨x, hx, rfl⟩
+
+variable [TopologicalSpace H]
+
+@[to_additive (attr := fun_prop)]
+theorem isQuotientMap_map (hf : IsQuotientMap f) : IsQuotientMap (map N M f h) :=
+  .of_comp_isQuotientMap (isQuotientMap_mk N) ((isQuotientMap_mk M).comp hf)
+
+@[to_additive]
+theorem isClosedMap_map (hf : IsClosedMap f) (hM : M ≤ N.map f) :
+    IsClosedMap (map N M f h) := by
+  intro s hs
+  rw [← (isQuotientMap_mk M).isClosed_preimage, preimage_mk_image_map hM]
+  exact hf _ (hs.preimage continuous_mk)
+
+@[to_additive (attr := fun_prop)]
+theorem isInducing_map [SeparatelyContinuousMul H] (hf : IsInducing f) (hM : M ≤ N.map f) :
+    IsInducing (map N M f h) := by
+  refine ⟨le_antisymm (continuous_map hf.continuous).le_induced fun U hU ↦ ?_⟩
+  obtain ⟨V, hV, hVU⟩ := hf.isOpen_iff.1 (hU.preimage continuous_mk)
+  use mk '' V, isOpenMap_coe V hV
+  rw [preimage_map_image_mk hM, hVU, Set.image_preimage_eq U mk_surjective]
+
+@[to_additive (attr := fun_prop)]
+theorem isEmbedding_map [SeparatelyContinuousMul H] (hf : IsEmbedding f) (hM : M ≤ N.map f) :
+    IsEmbedding (map N M f h) where
+  toIsInducing := isInducing_map hf.isInducing hM
+  injective := map_injective_of_injective hf.injective hM
+
+@[to_additive (attr := fun_prop)]
+theorem isClosedEmbedding_map (hf : IsClosedEmbedding f) (hM : M ≤ N.map f) :
+    IsClosedEmbedding (map N M f h) :=
+  .of_continuous_injective_isClosedMap (continuous_map hf.continuous)
+    (map_injective_of_injective hf.injective hM) (isClosedMap_map hf.isClosedMap hM)
+
+end Map
+
 variable [IsTopologicalGroup G] (N : Subgroup G)
 
 @[to_additive]
