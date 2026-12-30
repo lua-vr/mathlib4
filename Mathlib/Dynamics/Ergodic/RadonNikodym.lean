@@ -16,10 +16,11 @@ Given two invariant measures of a self-map, the first of them finite,
 we prove that its singular part, its absolutely continuous part,
 and its Radon-Nikodym derivative with respect to the second one are invariant too.
 
-## TODO
+## Notes
 
-It isn't clear if the finiteness assumptions are optimal in this file.
-We should either weaken them, or describe an example showing that it's impossible.
+The same results hold if the second measure is finite and the first one is σ-finite,
+but this is not formalized.
+They can fail if both measures are infinite, see `Counterexamples/RadonNikodymInvariant.lean`.
 -/
 
 public section

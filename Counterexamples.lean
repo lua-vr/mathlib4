@@ -26,6 +26,7 @@ public import Counterexamples.Phillips
 public import Counterexamples.PolynomialIsDomain
 public import Counterexamples.Pseudoelement
 public import Counterexamples.QuadraticForm
+public import Counterexamples.RadonNikodymInvariant
 public import Counterexamples.SeminormLatticeNotDistrib
 public import Counterexamples.SeparableNotSecondCountable
 public import Counterexamples.SorgenfreyLine
